@@ -1,7 +1,7 @@
 import Slider from '@react-native-community/slider';
 import { Pressable, StyleSheet, Switch, View } from 'react-native';
 
-import { radius, spacing } from '@/core/theme/tokens';
+import { opacity, radius, size, spacing } from '@/core/theme/tokens';
 import { useTheme } from '@/core/theme/useTheme';
 import { Text } from './Text';
 
@@ -39,7 +39,7 @@ export function SliderRow({
 }) {
   const { colors } = useTheme();
   return (
-    <View style={{ gap: spacing.xs, opacity: disabled ? 0.45 : 1 }}>
+    <View style={[styles.slider, disabled && styles.disabled]}>
       <Text>
         {label}: {Math.round(value * 100)}%
       </Text>
@@ -73,7 +73,7 @@ export function ChoiceRow<T extends string>({
 }) {
   const { colors } = useTheme();
   return (
-    <View style={{ gap: spacing.sm }}>
+    <View style={styles.choice}>
       <Text>{label}</Text>
       <View style={styles.chips} accessibilityRole="radiogroup">
         {options.map((o) => {
@@ -88,7 +88,7 @@ export function ChoiceRow<T extends string>({
                 styles.chip,
                 { borderColor: selected ? colors.primary : colors.border, backgroundColor: selected ? colors.primary : 'transparent' },
               ]}>
-              <Text style={{ color: selected ? colors.onPrimary : colors.text }}>{o.label}</Text>
+              <Text color={selected ? 'onPrimary' : 'text'}>{o.label}</Text>
             </Pressable>
           );
         })}
@@ -98,8 +98,11 @@ export function ChoiceRow<T extends string>({
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: size.row },
   label: { flex: 1, paddingRight: spacing.md },
+  slider: { gap: spacing.xs },
+  disabled: { opacity: opacity.disabled },
+  choice: { gap: spacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   chip: { borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
 });

@@ -1,13 +1,19 @@
-import { Pressable, StyleSheet, type PressableProps } from 'react-native';
+import type { ReactNode } from 'react';
+import { Pressable, StyleSheet, View, type PressableProps } from 'react-native';
 
 import { haptics } from '@/engines/haptics/haptics';
-import { fontSize, radius, spacing } from '@/core/theme/tokens';
+import { opacity, radius, size, spacing } from '@/core/theme/tokens';
 import { useTheme } from '@/core/theme/useTheme';
 import { Text } from './Text';
 
-type Props = Omit<PressableProps, 'children'> & { label: string; variant?: 'primary' | 'secondary' };
+type Props = Omit<PressableProps, 'children'> & {
+  label: string;
+  variant?: 'primary' | 'secondary';
+  /** Share the width of a ButtonRow equally with the other buttons in it. */
+  grow?: boolean;
+};
 
-export function Button({ label, variant = 'primary', onPress, disabled, style, ...rest }: Props) {
+export function Button({ label, variant = 'primary', grow, onPress, disabled, style, ...rest }: Props) {
   const { colors } = useTheme();
   const primary = variant === 'primary';
   return (
@@ -21,29 +27,36 @@ export function Button({ label, variant = 'primary', onPress, disabled, style, .
       }}
       style={(state) => [
         styles.base,
+        grow && styles.grow,
         {
           backgroundColor: primary ? colors.primary : colors.surface,
           borderColor: primary ? colors.primary : colors.border,
-          opacity: disabled ? 0.45 : state.pressed ? 0.75 : 1,
+          opacity: disabled ? opacity.disabled : state.pressed ? opacity.pressed : 1,
         },
         typeof style === 'function' ? style(state) : style,
       ]}
       {...rest}>
-      <Text style={{ color: primary ? colors.onPrimary : colors.text, fontWeight: '600', fontSize: fontSize.md }}>
+      <Text variant="label" color={primary ? 'onPrimary' : 'text'}>
         {label}
       </Text>
     </Pressable>
   );
 }
 
+export function ButtonRow({ children }: { children: ReactNode }) {
+  return <View style={styles.row}>{children}</View>;
+}
+
 const styles = StyleSheet.create({
   base: {
-    minHeight: 48,
+    minHeight: size.button,
     paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm + 4,
+    paddingVertical: spacing.ms,
     borderRadius: radius.md,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  grow: { flex: 1, paddingHorizontal: spacing.sm },
+  row: { flexDirection: 'row', gap: spacing.sm },
 });

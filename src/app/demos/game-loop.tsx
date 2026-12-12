@@ -1,15 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Text } from '@/components/Text';
+import { GameScreen, Hud } from '@/components/GameScreen';
 import { useTheme } from '@/core/theme/useTheme';
 import { impactGain, SoundBank, SOUNDS } from '@/engines/audio';
 import { GameLoopView, stepBall, type Ball, type System } from '@/engines/game-loop';
 import { haptics } from '@/engines/haptics/haptics';
 import { tilt, useTiltSensor } from '@/engines/sensors';
-import { MenuHost, useMenu, useTopMenu } from '@/menu';
+import { useMenu, useTopMenu } from '@/menu';
 import { makePauseMenu, OptionsMenu } from '@/menu/commonMenus';
 
 const TILT_ACCEL = 1.3; // px/frame² per g of tilt
@@ -26,7 +25,7 @@ function BallView({ x, y, r, color }: Ball & { color: string }) {
   return (
     <View
       pointerEvents="none"
-      style={{ position: 'absolute', left: x - r, top: y - r, width: r * 2, height: r * 2, borderRadius: r, backgroundColor: color }}
+      style={[styles.ball, { left: x - r, top: y - r, width: r * 2, height: r * 2, borderRadius: r, backgroundColor: color }]}
     />
   );
 }
@@ -76,20 +75,14 @@ export default function GameLoopDemo() {
   const menus = useMemo(() => ({ pause: makePauseMenu(reset), options: OptionsMenu }), [reset]);
 
   return (
-    <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.background }]}>
+    <GameScreen
+      menus={menus}
+      hud={<Hud title={t('gameLoop.bounces', { count: bounces })} hint={sensor === false ? t('gameLoop.noTilt') : t('gameLoop.hint')} />}>
       <GameLoopView entities={entities} systems={systems} running={!paused}>
         <Pressable style={StyleSheet.absoluteFill} accessibilityLabel={t('menu.paused')} onPress={() => open('pause')} />
       </GameLoopView>
-      <View pointerEvents="none" style={styles.hud}>
-        <Text variant="heading">{t('gameLoop.bounces', { count: bounces })}</Text>
-        <Text variant="caption">{sensor === false ? t('gameLoop.noTilt') : t('gameLoop.hint')}</Text>
-      </View>
-      <MenuHost menus={menus} />
-    </SafeAreaView>
+    </GameScreen>
   );
 }
 
-const styles = StyleSheet.create({
-  fill: { flex: 1 },
-  hud: { position: 'absolute', top: 12, left: 16, right: 16, gap: 4 },
-});
+const styles = StyleSheet.create({ ball: { position: 'absolute' } });

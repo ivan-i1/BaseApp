@@ -1,7 +1,8 @@
 import { useEffect, type ComponentType } from 'react';
 import { BackHandler, Pressable, StyleSheet, View } from 'react-native';
 
-import { radius, spacing } from '@/core/theme/tokens';
+import { Card } from '@/components/Card';
+import { size, spacing } from '@/core/theme/tokens';
 import { useTheme } from '@/core/theme/useTheme';
 import { useMenu, useTopMenu } from './menuStore';
 import type { MenuId } from './menuModel';
@@ -39,14 +40,14 @@ export function MenuHost({ menus, dismissible = true }: { menus: MenuRegistry; d
         style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay }]}
         onPress={dismissible ? back : undefined}
       />
-      <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      <Card size="lg" style={styles.card}>
         <Menu />
-      </View>
+      </Card>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center', padding: spacing.lg },
-  card: { width: '100%', maxWidth: 420, maxHeight: '85%', borderRadius: radius.lg, borderWidth: 1, padding: spacing.lg, gap: spacing.md },
+  card: { width: '100%', maxWidth: size.menuWidth, maxHeight: '85%' },
 });

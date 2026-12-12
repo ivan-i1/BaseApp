@@ -1,0 +1,39 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+// UI code takes its look from src/core/theme/tokens.ts. This scans the source, because a
+// hard-coded value still renders fine: it only shows up later, as a theme change that misses a spot.
+const ROOT = join(__dirname, '..');
+const UI_DIRS = ['src/app', 'src/components', 'src/menu'];
+
+const RULES = {
+  'colour literal': /['"`](#[0-9a-f]{3,8}\b|rgba?\(|hsla?\()/i,
+  'raw spacing or type value': /\b(gap|rowGap|columnGap|padding\w*|margin\w*|borderRadius|fontSize|fontWeight|lineHeight)\s*:[^,;}]*\d/,
+  'inline style object': /\b(style|contentContainerStyle)=\{\{/,
+};
+
+const violations = (source: string) =>
+  source.split('\n').flatMap((line, i) =>
+    Object.entries(RULES)
+      .filter(([, pattern]) => pattern.test(line))
+      .map(([rule]) => `${i + 1}: ${rule}: ${line.trim()}`)
+  );
+
+const files = UI_DIRS.flatMap((dir) =>
+  readdirSync(join(ROOT, dir), { recursive: true, encoding: 'utf8' })
+    .filter((f) => /\.tsx?$/.test(f))
+    .map((f) => join(dir, f))
+);
+
+describe('style tokens', () => {
+  it('recognises each kind of violation, and accepts tokens', () => {
+    expect(violations(`color: '#fff'`)).toHaveLength(1);
+    expect(violations('paddingVertical: spacing.sm + 4,')).toHaveLength(1);
+    expect(violations('<View style={{ flex: 1 }} />')).toHaveLength(1);
+    expect(violations('gap: spacing.sm, borderRadius: radius.md, color: colors.text')).toEqual([]);
+  });
+
+  it.each(files)('%s uses theme tokens', (file) => {
+    expect(violations(readFileSync(join(ROOT, file), 'utf8'))).toEqual([]);
+  });
+});

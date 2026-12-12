@@ -2,8 +2,10 @@ import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { spacing } from '@/core/theme/tokens';
+import { size, spacing } from '@/core/theme/tokens';
 import { useTheme } from '@/core/theme/useTheme';
+import { Card } from './Card';
+import { Text } from './Text';
 
 /** Standard screen: themed background, safe-area padding, optional scroll. */
 export function Screen({ children, scroll = true }: { children: ReactNode; scroll?: boolean }) {
@@ -16,19 +18,18 @@ export function Screen({ children, scroll = true }: { children: ReactNode; scrol
   );
 }
 
-export function Section({ title, children }: { title?: ReactNode; children: ReactNode }) {
-  const { colors } = useTheme();
+/** A card within a screen, with an optional heading. */
+export function Section({ title, children }: { title?: string; children: ReactNode }) {
   return (
-    <View style={[styles.section, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-      {title}
+    <Card>
+      {title ? <Text variant="heading">{title}</Text> : null}
       {children}
-    </View>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
   scroll: { flexGrow: 1 },
-  content: { flex: 1, padding: spacing.md, gap: spacing.md, width: '100%', maxWidth: 640, alignSelf: 'center' },
-  section: { borderWidth: 1, borderRadius: 14, padding: spacing.md, gap: spacing.sm + 4 },
+  content: { flex: 1, padding: spacing.md, gap: spacing.md, width: '100%', maxWidth: size.contentWidth, alignSelf: 'center' },
 });
