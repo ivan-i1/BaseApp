@@ -1,18 +1,15 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { TextInput } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { ChoiceRow } from '@/components/Rows';
 import { Screen, Section } from '@/components/Screen';
 import { Text } from '@/components/Text';
-import { radius, spacing } from '@/core/theme/tokens';
-import { useTheme } from '@/core/theme/useTheme';
+import { TextField } from '@/components/TextField';
 import { getProvider, isApiConfigured, RateLimitError, type ProviderKind } from '@/engines/api';
 
 export default function ApiDemo() {
   const { t, i18n } = useTranslation();
-  const { colors } = useTheme();
   const [kind, setKind] = useState<ProviderKind>(isApiConfigured() ? 'http' : 'fake');
   const [prompt, setPrompt] = useState('');
   const [answer, setAnswer] = useState('');
@@ -56,12 +53,10 @@ export default function ApiDemo() {
           ]}
         />
         {kind === 'http' && !isApiConfigured() && <Text variant="caption">{t('api.notConfigured')}</Text>}
-        <TextInput
+        <TextField
           value={prompt}
           onChangeText={setPrompt}
           placeholder={t('api.prompt')}
-          placeholderTextColor={colors.textMuted}
-          style={{ color: colors.text, borderColor: colors.border, borderWidth: 1, borderRadius: radius.sm, padding: spacing.sm + 4 }}
           onSubmitEditing={send}
           returnKeyType="send"
         />
@@ -70,7 +65,7 @@ export default function ApiDemo() {
       {(answer || error) && (
         <Section>
           {answer ? <Text>{answer}</Text> : null}
-          {error ? <Text style={{ color: colors.danger }}>{error}</Text> : null}
+          {error ? <Text color="danger">{error}</Text> : null}
         </Section>
       )}
     </Screen>

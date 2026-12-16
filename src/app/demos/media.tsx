@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
 
-import { Button } from '@/components/Button';
+import { Button, ButtonRow } from '@/components/Button';
 import { Screen, Section } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { clearCustomSound, loadCustomSound, pickCustomSound, SoundBank, SOUNDS } from '@/engines/audio';
@@ -44,7 +43,7 @@ export default function MediaDemo() {
 
   return (
     <Screen>
-      <Section title={<Text variant="heading">{t('media.sound')}</Text>}>
+      <Section title={t('media.sound')}>
         <Button label={t('media.playBank')} onPress={() => bank.current?.play()} />
         <Button
           variant="secondary"
@@ -73,15 +72,15 @@ export default function MediaDemo() {
         )}
       </Section>
 
-      <Section title={<Text variant="heading">{t('media.haptics')}</Text>}>
-        <View style={styles.row}>
-          <Button style={styles.grow} variant="secondary" label={t('media.light')} onPress={() => haptics.impact('light')} />
-          <Button style={styles.grow} variant="secondary" label={t('media.heavy')} onPress={() => haptics.impact('heavy')} />
-          <Button style={styles.grow} variant="secondary" label={t('media.success')} onPress={() => haptics.success()} />
-        </View>
+      <Section title={t('media.haptics')}>
+        <ButtonRow>
+          <Button grow variant="secondary" label={t('media.light')} onPress={() => haptics.impact('light')} />
+          <Button grow variant="secondary" label={t('media.heavy')} onPress={() => haptics.impact('heavy')} />
+          <Button grow variant="secondary" label={t('media.success')} onPress={() => haptics.success()} />
+        </ButtonRow>
       </Section>
 
-      <Section title={<Text variant="heading">{t('media.sensors')}</Text>}>
+      <Section title={t('media.sensors')}>
         {sensor === false ? (
           <Text variant="caption">{t('media.unavailable')}</Text>
         ) : (
@@ -95,5 +94,3 @@ export default function MediaDemo() {
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({ row: { flexDirection: 'row', gap: 8 }, grow: { flex: 1, paddingHorizontal: 8 } });
