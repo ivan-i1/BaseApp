@@ -31,8 +31,10 @@ The gates only reach pure logic. Sensors, audio, haptics, rendering and the WebV
 - **Metro** disables package exports only for `rxjs`/`tslib`, because react-native-game-engine needs that for web. Do not disable it globally: Phaser resolves through exports.
 - **Streaming must use `fetch` from `expo/fetch`.** RN's global fetch has no `Response.body` on native.
 - **expo-audio:** use `player.setPlaybackRate()`. Assigning `playbackRate` throws at runtime even though it typechecks.
-- **Styles:** values come from `src/core/theme/tokens.ts`. `__tests__/styleTokens.test.ts` rejects colour literals, raw spacing/type numbers and `style={{…}}` in `src/app`, `src/components` and `src/menu`.
-  - Build screens from `src/components/` (`Screen`, `Section`, `Card`, `Text`, `Button`, `ButtonRow`, `TextField`, `Rows`; `GameScreen` and `Hud` for games) before writing a local `StyleSheet`.
+- **Styles:** every value comes from `src/core/theme/tokens.ts`. `__tests__/styleTokens.test.ts` rejects colour literals, raw spacing numbers and `style={{…}}` in `src/app`, `src/components` and `src/menu`, and any font, size or weight set outside `tokens.ts`.
+  - Themed styles: a module-level `const makeStyles = (c: Colors) => StyleSheet.create({…})`, read with `useStyles(makeStyles)`. Defining the factory inside a component defeats its cache.
+  - Text styles are roles in `typography`. Changing the app's font means setting `face` there and loading the file in `src/app/_layout.tsx`.
+  - Build screens from `src/components/` (`Screen`, `Section`, `Card`, `Text`, `Button`, `ButtonRow`, `Chip`, `TextField`, `Rows`; `GameScreen` and `Hud` for games) before writing local styles.
 - **Strings:** every user-visible string goes through `t()`, with keys in all six locale files. `__tests__/locales.test.ts` enforces parity. Plurals need `_one` and `_other`; es, fr, it and pt also take `_many`.
 - **Native folders are generated.** Never edit `/android` or `/ios`; change `app.json` or a plugin and run `npm run prebuild`.
 - **Never commit** `credentials/`, keystores or `.env.local`. The repo is public.

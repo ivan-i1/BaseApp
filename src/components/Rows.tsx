@@ -1,8 +1,9 @@
 import Slider from '@react-native-community/slider';
-import { Pressable, StyleSheet, Switch, View } from 'react-native';
+import { StyleSheet, Switch, View } from 'react-native';
 
-import { opacity, radius, size, spacing } from '@/core/theme/tokens';
+import { opacity, size, spacing } from '@/core/theme/tokens';
 import { useTheme } from '@/core/theme/useTheme';
+import { Chip } from './Chip';
 import { Text } from './Text';
 
 export function SwitchRow({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
@@ -39,7 +40,7 @@ export function SliderRow({
 }) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.slider, disabled && styles.disabled]}>
+    <View style={[styles.slider, disabled ? styles.disabled : styles.enabled]}>
       <Text>
         {label}: {Math.round(value * 100)}%
       </Text>
@@ -71,27 +72,15 @@ export function ChoiceRow<T extends string>({
   options: readonly { value: T; label: string }[];
   onChange: (v: T) => void;
 }) {
-  const { colors } = useTheme();
   return (
     <View style={styles.choice}>
       <Text>{label}</Text>
       <View style={styles.chips} accessibilityRole="radiogroup">
-        {options.map((o) => {
-          const selected = o.value === value;
-          return (
-            <Pressable
-              key={o.value}
-              accessibilityRole="radio"
-              accessibilityState={{ selected }}
-              onPress={() => onChange(o.value)}
-              style={[
-                styles.chip,
-                { borderColor: selected ? colors.primary : colors.border, backgroundColor: selected ? colors.primary : 'transparent' },
-              ]}>
-              <Text color={selected ? 'onPrimary' : 'text'}>{o.label}</Text>
-            </Pressable>
-          );
-        })}
+        {options.map((o) => (
+          <Chip key={o.value} selected={o.value === value} onPress={() => onChange(o.value)}>
+            {({ ink }) => <Text style={ink}>{o.label}</Text>}
+          </Chip>
+        ))}
       </View>
     </View>
   );
@@ -101,8 +90,8 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: size.row },
   label: { flex: 1, paddingRight: spacing.md },
   slider: { gap: spacing.xs },
+  enabled: { opacity: 1 },
   disabled: { opacity: opacity.disabled },
   choice: { gap: spacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  chip: { borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
 });

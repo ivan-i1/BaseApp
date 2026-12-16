@@ -8,7 +8,7 @@ A starting point for new mobile and web apps. It is one Expo project that runs o
 | Translations: en, es, fr, it, de, pt, with device detection, a persisted picker, plurals and typed keys | `src/core/i18n/` | Bingepick, proyecto-comun, toastmasters plan |
 | Persisted settings (language, theme, sound, volume, vibration), validated on load | `src/core/settings/` | Pinbolita |
 | Light and dark theme tokens | `src/core/theme/` | Tessera |
-| Shared UI components (screen, card, text, buttons, text field, setting rows, game screen and HUD) | `src/components/` | — |
+| Shared UI components (screen, card, text, buttons, chips, text field, setting rows, game screen and HUD) | `src/components/` | Toastmasters timer |
 | Menu manager (pause, options, nested menus, Android back) | `src/menu/` | Bounce Fidget and Pinbolita control bar |
 | Game loop engine (react-native-game-engine plus refresh-rate-independent `frameScale`) | `src/engines/game-loop/` | Bounce Fidget, Pinbolita |
 | Phaser engine (runs natively in the page on web, in an offline WebView on Android and iOS) | `src/engines/phaser/` | swap (Phaser port), Dino-runner plan |
@@ -152,4 +152,5 @@ npm run check    # typecheck + jest + lint
 | Strings | `src/core/i18n/locales/*.json`. English is the reference; a test fails if any language is missing a key |
 | Add a language | Add it to `SUPPORTED_LANGUAGES`, `LANGUAGE_NAMES`, `resources.ts`, a JSON file, and its plural locale-data import in `polyfills.ts` |
 | Colours, text styles, spacing, corner radius | `src/core/theme/tokens.ts` |
+| App font | `face` in `src/core/theme/tokens.ts`, loaded in `src/app/_layout.tsx` |
 | Blocked Android permissions | `app.json` → `android.blockedPermissions` |

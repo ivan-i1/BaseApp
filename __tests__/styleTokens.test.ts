@@ -8,9 +8,12 @@ const UI_DIRS = ['src/app', 'src/components', 'src/menu'];
 
 const RULES = {
   'colour literal': /['"`](#[0-9a-f]{3,8}\b|rgba?\(|hsla?\()/i,
-  'raw spacing or type value': /\b(gap|rowGap|columnGap|padding\w*|margin\w*|borderRadius|fontSize|fontWeight|lineHeight)\s*:[^,;}]*\d/,
+  'raw spacing value': /\b(gap|rowGap|columnGap|padding\w*|margin\w*|borderRadius)\s*:[^,;}]*\d/,
   'inline style object': /\b(style|contentContainerStyle)=\{\{/,
 };
+
+// Stricter for type: only tokens.ts sets it, so a font or size change is a one-file edit.
+const TEXT_PROP = /\b(font(Family|Size|Weight|Variant|Style)|lineHeight|letterSpacing)\s*:/;
 
 const violations = (source: string) =>
   source.split('\n').flatMap((line, i) =>
@@ -19,11 +22,11 @@ const violations = (source: string) =>
       .map(([rule]) => `${i + 1}: ${rule}: ${line.trim()}`)
   );
 
-const files = UI_DIRS.flatMap((dir) =>
+const sources = (dir: string) =>
   readdirSync(join(ROOT, dir), { recursive: true, encoding: 'utf8' })
     .filter((f) => /\.tsx?$/.test(f))
-    .map((f) => join(dir, f))
-);
+    .map((f) => join(dir, f));
+const files = UI_DIRS.flatMap(sources);
 
 describe('style tokens', () => {
   it('recognises each kind of violation, and accepts tokens', () => {
@@ -35,5 +38,12 @@ describe('style tokens', () => {
 
   it.each(files)('%s uses theme tokens', (file) => {
     expect(violations(readFileSync(join(ROOT, file), 'utf8'))).toEqual([]);
+  });
+
+  it('only tokens.ts sets font, size or weight', () => {
+    const offenders = sources('src')
+      .filter((f) => f !== join('src', 'core', 'theme', 'tokens.ts') && !f.includes(join('phaser', 'generated')))
+      .filter((f) => TEXT_PROP.test(readFileSync(join(ROOT, f), 'utf8')));
+    expect(offenders).toEqual([]);
   });
 });
