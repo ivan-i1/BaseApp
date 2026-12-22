@@ -1,10 +1,11 @@
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { ScrollView } from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { SettingsFields } from '@/components/SettingsFields';
 import { Text } from '@/components/Text';
+import { spacing } from '@/core/theme/tokens';
 import { useMenu } from './menuStore';
 
 /** Pause menu shared by game screens. `onRestart` lets each game reset its own state. */
@@ -47,10 +48,12 @@ export function OptionsMenu() {
   return (
     <>
       <Text variant="heading">{t('menu.options')}</Text>
-      <ScrollView contentContainerStyle={{ gap: 12 }}>
+      <ScrollView contentContainerStyle={styles.options}>
         <SettingsFields />
       </ScrollView>
       <Button variant="secondary" label={t('common.back')} onPress={back} />
     </>
   );
 }
+
+const styles = StyleSheet.create({ options: { gap: spacing.ms } });

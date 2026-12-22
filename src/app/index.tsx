@@ -6,6 +6,7 @@ import { StyleSheet, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { Screen, Section } from '@/components/Screen';
 import { Text } from '@/components/Text';
+import { radius, spacing } from '@/core/theme/tokens';
 
 const DEMOS: { href: Href; key: 'gameLoop' | 'phaser' | 'media' | 'api' }[] = [
   { href: '/demos/game-loop', key: 'gameLoop' },
@@ -25,7 +26,7 @@ export default function Home() {
           {t('home.subtitle')}
         </Text>
       </View>
-      <Section title={<Text variant="heading">{t('home.demos')}</Text>}>
+      <Section title={t('home.demos')}>
         {DEMOS.map((d) => (
           <Link key={d.key} href={d.href} asChild>
             <Button variant="secondary" label={t(`${d.key}.title`)} />
@@ -43,7 +44,7 @@ export default function Home() {
 }
 
 const styles = StyleSheet.create({
-  hero: { alignItems: 'center', gap: 8, paddingVertical: 12 },
-  logo: { width: 96, height: 96, borderRadius: 22 },
+  hero: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.ms },
+  logo: { width: 96, height: 96, borderRadius: radius.lg },
   center: { textAlign: 'center', alignSelf: 'stretch' },
 });

@@ -1,10 +1,19 @@
 import { useEffect, type ComponentType } from 'react';
 import { BackHandler, Pressable, StyleSheet, View } from 'react-native';
 
-import { radius, spacing } from '@/core/theme/tokens';
-import { useTheme } from '@/core/theme/useTheme';
+import { Card } from '@/components/Card';
+import type { Colors } from '@/core/theme/themedStyles';
+import { size, spacing } from '@/core/theme/tokens';
+import { useStyles } from '@/core/theme/useTheme';
 import { useMenu, useTopMenu } from './menuStore';
 import type { MenuId } from './menuModel';
+
+const makeStyles = (c: Colors) =>
+  StyleSheet.create({
+    center: { alignItems: 'center', justifyContent: 'center', padding: spacing.lg },
+    scrim: { backgroundColor: c.overlay },
+    card: { width: '100%', maxWidth: size.menuWidth, maxHeight: '85%' },
+  });
 
 /** A menu is a plain component; it closes or navigates through useMenu(). */
 export type MenuRegistry = Record<MenuId, ComponentType>;
@@ -18,7 +27,7 @@ export type MenuRegistry = Record<MenuId, ComponentType>;
 export function MenuHost({ menus, dismissible = true }: { menus: MenuRegistry; dismissible?: boolean }) {
   const top = useTopMenu();
   const back = useMenu((s) => s.back);
-  const { colors } = useTheme();
+  const s = useStyles(makeStyles);
 
   useEffect(() => () => useMenu.getState().closeAll(), []);
   useEffect(() => {
@@ -33,20 +42,15 @@ export function MenuHost({ menus, dismissible = true }: { menus: MenuRegistry; d
   const Menu = top ? menus[top] : undefined;
   if (!Menu) return null;
   return (
-    <View style={[StyleSheet.absoluteFill, styles.center]} accessibilityViewIsModal>
+    <View style={[StyleSheet.absoluteFill, s.center]} accessibilityViewIsModal>
       <Pressable
         accessibilityLabel="Close menu"
-        style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay }]}
+        style={[StyleSheet.absoluteFill, s.scrim]}
         onPress={dismissible ? back : undefined}
       />
-      <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      <Card size="lg" style={s.card}>
         <Menu />
-      </View>
+      </Card>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  center: { alignItems: 'center', justifyContent: 'center', padding: spacing.lg },
-  card: { width: '100%', maxWidth: 420, maxHeight: '85%', borderRadius: radius.lg, borderWidth: 1, padding: spacing.lg, gap: spacing.md },
-});

@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useSettings } from '@/core/settings/store';
-import { palette } from '@/core/theme/tokens';
+import { palette, typography } from '@/core/theme/tokens';
 import { useTheme } from '@/core/theme/useTheme';
 import { configureAudio } from '@/engines/audio';
 
@@ -48,7 +48,7 @@ export default function RootLayout() {
   if (!hydrated) return null;
   return (
     <ThemeProvider value={navTheme(scheme)}>
-      <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
+      <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal', headerTitleStyle: typography.headerTitle }}>
         <Stack.Screen name="index" options={{ title: t('home.title') }} />
         <Stack.Screen name="settings" options={{ title: t('settings.title') }} />
         <Stack.Screen name="about" options={{ title: t('about.title') }} />

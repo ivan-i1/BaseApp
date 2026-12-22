@@ -1,14 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
-import { Text } from '@/components/Text';
+import { GameScreen, Hud } from '@/components/GameScreen';
 import { useTheme } from '@/core/theme/useTheme';
 import { haptics } from '@/engines/haptics/haptics';
 import { PhaserView, type GameEvent, type PhaserViewHandle } from '@/engines/phaser';
-import { MenuHost, useMenu, useTopMenu } from '@/menu';
+import { useMenu, useTopMenu } from '@/menu';
 import { makePauseMenu, OptionsMenu } from '@/menu/commonMenus';
 
 export default function PhaserDemo() {
@@ -41,22 +39,16 @@ export default function PhaserDemo() {
   };
 
   return (
-    <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.background }]}>
+    <GameScreen
+      menus={menus}
+      hud={
+        <Hud
+          title={t('phaser.bounces', { count: bounces })}
+          hint={t('phaser.hint')}
+          action={<Button variant="secondary" label="II" accessibilityLabel={t('menu.paused')} onPress={() => open('pause')} />}
+        />
+      }>
       <PhaserView ref={game} onEvent={onEvent} background={colors.background} />
-      <View pointerEvents="box-none" style={styles.hud}>
-        <View pointerEvents="none" style={styles.text}>
-          <Text variant="heading">{t('phaser.bounces', { count: bounces })}</Text>
-          <Text variant="caption">{t('phaser.hint')}</Text>
-        </View>
-        <Button variant="secondary" label="II" accessibilityLabel={t('menu.paused')} onPress={() => open('pause')} />
-      </View>
-      <MenuHost menus={menus} />
-    </SafeAreaView>
+    </GameScreen>
   );
 }
-
-const styles = StyleSheet.create({
-  fill: { flex: 1 },
-  hud: { position: 'absolute', top: 12, left: 16, right: 16, flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
-  text: { flex: 1, gap: 4 },
-});
